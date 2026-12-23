@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lost in space · Weigh Out There</title>
+  <meta name="theme-color" content="#05060b">
+  <link id="icon" rel="icon" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      text-align: center;
+      color: #fff;
+      font:
+        17px/1.55 Archivo,
+        "Helvetica Neue",
+        Arial,
+        sans-serif;
+      background: #05060b;
+    }
+
+    h1 {
+      font-size: clamp(40px, 8vw, 72px);
+      font-stretch: 112%;
+      font-weight: 800;
+      line-height: 1.05;
+      margin: 0 0 16px;
+      text-wrap: balance;
+    }
+
+    p {
+      color: rgba(255, 255, 255, 0.75);
+      max-width: 40ch;
+      margin: 0 auto 28px;
+      text-wrap: balance;
+    }
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      height: 48px;
+      padding: 0 22px;
+      border-radius: 999px;
+      font-weight: 700;
+      text-decoration: none;
+      color: #05060b;
+      background: #d39cff;
+    }
+
+    a:hover {
+      filter: brightness(1.1);
+    }
+
+    :focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 3px;
+    }
+  </style>
+</head>
+<body>
+  <div id="sky" aria-hidden="true"></div>
+  <main>
+    <h1>Lost in space.</h1>
+    <p>This page weighs nothing, because it doesn't&nbsp;exist.</p>
+    <a id="home" href="/">Back to Weigh Out There</a>
+  </main>
+  <script type="module">
+    // Served for any path, however deep, so it works out where the site lives: a GitHub Pages
+    // project site is served under /<repository>/.
+    const repo = location.pathname.split("/")[1];
+    const base =
+      location.hostname.endsWith("github.io") && /^[\w.-]+$/.test(repo) ? `/${repo}/` : "/";
+
+    document.getElementById("home").href = base;
+    document.getElementById("icon").href = `${base}img/logo.svg`;
+
+    import(`${base}js/sky.js?v=dev`)
+      .then(({ startSky }) => startSky(document.getElementById("sky")))
+      .catch(() => {});
+  </script>
+</body>
+</html>

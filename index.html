@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en" class="loading">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Weigh Out There</title>
+  <meta name="description" content="Type in your weight and the weight you'd like to see on the scale. Weigh Out There finds the planet, moon or star where your bathroom scale would show that number.">
+  <meta name="theme-color" content="#05060b">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Weigh Out There">
+  <meta property="og:description" content="Reach your goal weight without losing a gram: find the planet where your bathroom scale agrees with you.">
+  <meta property="og:url" content="https://anar-bastanov.github.io/weigh-out-there/">
+  <meta property="og:image" content="https://anar-bastanov.github.io/weigh-out-there/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Weigh Out There: reach your goal weight without losing a gram.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="preload" href="data/index.json" as="fetch" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=dev">
+  <noscript>
+    <style>
+      .loading .top,
+      .loading .hero,
+      .loading main,
+      .loading .foot {
+        opacity: 1;
+        transform: none;
+        visibility: visible;
+      }
+
+      .loader {
+        display: none;
+      }
+    </style>
+  </noscript>
+</head>
+<body>
+  <div id="sky" aria-hidden="true"></div>
+  <p class="loader" aria-hidden="true">Weighing the planets…</p>
+
+  <div class="space" id="top">
+    <header class="top">
+      <a class="brand" href="./"><span class="logo" aria-hidden="true"></span>Weigh Out There</a>
+      <button id="menuButton" class="menu-button" type="button" aria-expanded="false" aria-controls="menu">
+        <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="menu-label">Menu</span>
+      </button>
+      <nav id="menu" aria-label="Sections">
+        <a href="#sheet">Fact sheet</a>
+        <a href="#others">Other options</a>
+        <a href="#how">How it works</a>
+        <a href="#about">About</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="lead">
+        <form id="form" class="ask" autocomplete="off">
+          <div class="line">
+            <label for="current">I weigh</label>
+            <span class="field"><input id="current" type="text" inputmode="decimal" value="80"></span>
+            <button type="button" id="unitSwitch" class="switch" role="switch" aria-checked="false" aria-label="Use pounds">
+              <span>kg</span><span>lb</span>
+            </button>
+          </div>
+          <div class="line">
+            <label for="target">and want my scale to say</label>
+            <span class="field"><input id="target" type="text" inputmode="decimal" value="70"><span class="unit">kg</span></span>
+          </div>
+        </form>
+        <p id="hint" class="hint" aria-live="polite">Example numbers. Put in your own.</p>
+
+        <hr class="rule">
+        <h1 id="title"></h1>
+        <p id="readingLine" class="reading"></p>
+        <p id="blurb" class="blurb"></p>
+
+        <hr class="rule">
+        <dl id="facts" class="facts">
+          <div><dt>Gravity</dt><dd id="factGravity"></dd></div>
+          <div><dt>Distance</dt><dd id="factDistance"></dd></div>
+          <div>
+            <dt>Temperature</dt>
+            <dd>
+              <span class="temp">
+                <span id="tempValue"></span>
+                <span id="tempSwitch" class="seg" role="radiogroup" aria-label="Temperature unit" style="--n:3;--i:0">
+                  <button type="button" role="radio" aria-checked="true" tabindex="0" data-t="c">°C</button>
+                  <button type="button" role="radio" aria-checked="false" tabindex="-1" data-t="f">°F</button>
+                  <button type="button" role="radio" aria-checked="false" tabindex="-1" data-t="k">K</button>
+                </span>
+              </span>
+            </dd>
+          </div>
+          <div><dt>Type</dt><dd id="factType"></dd></div>
+        </dl>
+
+        <div class="buttons">
+          <button id="prev" type="button" class="btn icon" aria-label="Previous match">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <button id="next" type="button" class="btn primary">
+            Next match
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <button id="surprise" type="button" class="btn">Surprise me</button>
+          <button id="share" type="button" class="btn quiet">Copy link</button>
+        </div>
+      </div>
+
+      <figure class="globe">
+        <canvas id="globe" aria-label="The destination. Drag or use the arrow keys to spin it."></canvas>
+        <figcaption>Drag to spin.</figcaption>
+      </figure>
+    </section>
+  </div>
+
+  <main>
+    <section id="sheet" class="band light cols">
+      <div>
+        <h2>Fact sheet</h2>
+        <dl id="details" class="rows"></dl>
+      </div>
+      <div class="trip">
+        <h2>Getting there</h2>
+        <dl id="travel" class="rows"></dl>
+        <p id="tripNote" class="verdict"></p>
+        <div id="dietBox"></div>
+      </div>
+      <div>
+        <h2>What to pack</h2>
+        <ul id="pack" class="pack"></ul>
+      </div>
+    </section>
+
+    <section id="others" class="band dark">
+      <div class="head">
+        <h2>Other places that work</h2>
+        <p id="status" class="status"></p>
+      </div>
+      <ol id="alts" class="alts"></ol>
+    </section>
+
+    <section id="how" class="band light">
+      <h2>How it works</h2>
+      <div class="cols2">
+        <div>
+          <p>A bathroom scale measures how hard you press down on it, which is your mass times the local gravity.
+            It then divides by Earth's gravity, 9.81&nbsp;m/s², to show kilograms or pounds. Your mass is the same everywhere,
+            so on another world only the reading changes.</p>
+          <p class="formula">scale reading = mass × gravity there ÷ 9.81</p>
+          <p>To see your goal on the scale, you need a world with this gravity:</p>
+          <p class="formula">gravity = 9.81 × goal ÷ current weight</p>
+          <p>Weigh Out There finds the closest one.</p>
+        </div>
+        <div>
+          <p>Exoplanets and their stars come from the
+            <a href="https://exoplanetarchive.ipac.caltech.edu/" target="_blank" rel="noopener">NASA Exoplanet Archive</a>,
+            refreshed every day. Only planets with a measured mass and radius are included.</p>
+          <p>Gas giants and stars have nothing to stand on, so their gravity is taken at the cloud tops or the visible surface.
+            The pictures are illustrations: exoplanets are drawn from their size and temperature, stars from their temperature.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="about" class="foot dark">
+    <div class="foot-head">
+      <a class="brand" href="./"><span class="logo" aria-hidden="true"></span>Weigh Out There</a>
+      <p class="pun">Get it? Because it's all way out&nbsp;there.</p>
+    </div>
+    <div class="foot-grid">
+      <div class="foot-about">
+        <p>Find the planet, moon or star where your bathroom scale shows the number you want.</p>
+        <p class="disclaimer">Not medical advice. Not travel advice either.</p>
+      </div>
+      <nav aria-label="Project">
+        <h2>Project</h2>
+        <a href="https://github.com/anar-bastanov/weigh-out-there" target="_blank" rel="noopener">Source code on GitHub</a>
+        <a href="https://github.com/anar-bastanov/weigh-out-there/issues" target="_blank" rel="noopener">Report a problem</a>
+      </nav>
+      <div class="foot-col">
+        <h2>Data</h2>
+        <p><a href="https://exoplanetarchive.ipac.caltech.edu/" target="_blank" rel="noopener">NASA Exoplanet Archive</a></p>
+        <p id="updated"></p>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <p>© <span id="year">2026</span> Anar Bastanov. <a href="https://github.com/anar-bastanov/weigh-out-there/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>.</p>
+      <a class="top-link" href="#top">Back to top</a>
+    </div>
+  </footer>
+
+  <script type="module" src="js/app.js?v=dev"></script>
+</body>
+</html>

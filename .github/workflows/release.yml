@@ -1,0 +1,81 @@
+name: Release
+
+# A version tag deploys that version and publishes its release. The daily run redeploys the
+# newest version with fresh NASA data, which lives only in the deployed site.
+on:
+  push:
+    tags: ["v*"]
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # all tags, to find the newest version
+
+      - name: Check out the version to deploy
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then version="$GITHUB_REF_NAME"
+          else version="$(git tag --list 'v*' --sort=-v:refname | head -n 1)"; fi
+          if [ -z "$version" ]; then
+            echo "::error::There is no version to deploy yet. Push a tag like v1.0.0 first."
+            exit 1
+          fi
+          git checkout --quiet "$version"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "Deploying $version"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check scripts
+        run: for f in js/*.js scripts/*.mjs; do node --check "$f"; done
+
+      - name: Download and split NASA data
+        run: node scripts/build-data.mjs _site/data
+
+      - name: Add the site files
+        run: cp -r index.html 404.html css js img _site/
+
+      # Versioned URLs, so a cached page never runs with files from another version.
+      - name: Tag files with the version
+        run: |
+          sed -i "s/?v=dev/?v=$VERSION/g" _site/index.html _site/404.html
+          sed -i -E "s#(from \"\./[a-z]+\.js)\"#\1?v=$VERSION\"#g" _site/js/*.js
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  release:
+    name: Publish the release
+    needs: deploy
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Weigh Out There $GITHUB_REF_NAME" --generate-notes
